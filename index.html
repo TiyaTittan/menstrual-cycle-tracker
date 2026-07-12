@@ -1,194 +1,1514 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Cycle Tracker</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        .gradient-bg {
-            background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
-        }
-    </style>
+    <title>AI Menstrual Cycle Tracker</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-<body class="gradient-bg min-h-screen font-sans py-10 px-4">
+<body>
 
-    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-rose-100">
-        <div class="bg-rose-500 p-6 text-white text-center">
-            <h1 class="text-3xl font-bold tracking-tight">🌸 AI Menstrual Cycle Tracker</h1>
-            <p class="text-rose-100 mt-2 text-sm">Powered by FastAPI & Groq AI Engine</p>
-        </div>
-
-        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div class="space-y-6">
-                <div>
-                    <h2 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2 border-rose-100">Log a Period Cycle</h2>
-                    <form id="logForm" class="space-y-4">
-                        <div>
-                            <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">Start Date</label>
-                            <input type="date" id="startDate" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400 border-gray-300">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">End Date (Optional)</label>
-                            <input type="date" id="endDate" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400 border-gray-300">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">Flow Intensity</label>
-                            <select id="flowIntensity" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400 border-gray-300">
-                                <option value="Light">Light</option>
-                                <option value="Medium" selected>Medium</option>
-                                <option value="Heavy">Heavy</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-medium py-2 rounded-lg transition duration-200 shadow-md">
-                            + Add to Log List
-                        </button>
-                    </form>
-                </div>
-
-                <div>
-                    <h3 class="text-sm font-bold text-gray-700 mb-2">Current Logs to Analyze:</h3>
-                    <div id="logsContainer" class="bg-gray-50 border rounded-lg p-3 min-h-[100px] max-h-[150px] overflow-y-auto text-sm text-gray-600 space-y-2">
-                        <p id="noLogsText" class="text-gray-400 italic text-center pt-6">No cycles logged yet.</p>
-                    </div>
-                </div>
-
-                <div class="pt-2">
-                    <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1">Symptoms or Notes (Optional)</label>
-                    <textarea id="userNotes" rows="2" placeholder="Cramps, headaches, mood variations..." class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-400 border-gray-300 text-sm"></textarea>
-                    
-                    <button id="analyzeBtn" class="w-full mt-3 bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 rounded-lg transition duration-200 shadow-md flex items-center justify-center gap-2">
-                        ✨ Analyze & Predict via Groq AI
-                    </button>
-                </div>
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation (Desktop) -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <span class="logo-icon">🌸</span>
+                <span class="logo-text">AI Cycle Tracker</span>
             </div>
-
-            <div class="bg-rose-50/50 p-6 rounded-xl border border-rose-100 flex flex-col justify-between">
-                <div>
-                    <h2 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2 border-rose-200">AI Predictive Analytics</h2>
-                    
-                    <div id="loadingSpinner" class="hidden text-center py-20">
-                        <div class="animate-spin inline-block w-10 h-10 border-4 border-rose-500 border-t-transparent rounded-full mb-3"></div>
-                        <p class="text-gray-600 text-sm font-medium animate-pulse">Groq model calculating tracking metrics...</p>
+            
+            <nav class="nav-menu">
+                <li class="nav-item active" data-view="home">
+                    <button><span>📊</span> Dashboard</button>
+                </li>
+                <li class="nav-item" data-view="log">
+                    <button><span>✏️</span> Log Period</button>
+                </li>
+                <li class="nav-item" data-view="history">
+                    <button><span>📅</span> Cycle History</button>
+                </li>
+                <li class="nav-item" data-view="prediction">
+                    <button><span>✨</span> AI Predictions</button>
+                </li>
+                <li class="nav-item" data-view="symptom">
+                    <button><span>🌿</span> Symptom Log</button>
+                </li>
+                <li class="nav-item" data-view="alerts">
+                    <button><span>⚠️</span> Alerts & Alerts</button>
+                </li>
+                <li class="nav-item" data-view="settings">
+                    <button><span>⚙️</span> Settings</button>
+                </li>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-widget">
+                    <div class="user-avatar" id="avatarLetter">U</div>
+                    <div class="user-info">
+                        <div class="user-name" id="userNameDisplay">User Profile</div>
+                        <div class="user-subtitle">Age: <span id="userAgeDisplay">28</span></div>
                     </div>
+                </div>
+                <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Light/Dark Mode">🌓</button>
+            </div>
+        </aside>
 
-                    <div id="outputData" class="space-y-4 text-sm">
-                        <p id="placeholderText" class="text-gray-400 italic text-center py-20">Add your logs and trigger analysis to view cycle insights and predictions.</p>
+        <!-- Responsive Mobile Navigation -->
+        <nav class="mobile-nav">
+            <button class="active" data-view="home"><span>📊</span><span>Dash</span></button>
+            <button data-view="log"><span>✏️</span><span>Log</span></button>
+            <button data-view="history"><span>📅</span><span>History</span></button>
+            <button data-view="prediction"><span>✨</span><span>Predict</span></button>
+            <button data-view="symptom"><span>🌿</span><span>Symptom</span></button>
+            <button data-view="alerts"><span>⚠️</span><span>Alerts</span></button>
+            <button data-view="settings"><span>⚙️</span><span>Set</span></button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+
+            <!-- 1. DASHBOARD VIEW -->
+            <section id="home-view" class="view-section active">
+                <div class="view-header">
+                    <h1 class="view-title">Dashboard</h1>
+                    <p class="view-subtitle">Overview of your current cycle and fertile window.</p>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="dashboard-left">
+                        <div class="card">
+                            <div class="card-title">🌸 Current Cycle Status</div>
+                            <div class="cycle-wheel-container">
+                                <svg class="cycle-svg">
+                                    <circle class="cycle-svg-bg" cx="110" cy="110" r="90" />
+                                    <!-- 2 * pi * r = 2 * 3.14159 * 90 = 565.48 -->
+                                    <circle class="cycle-svg-progress" id="cycleProgressCircle" cx="110" cy="110" r="90" stroke-dasharray="565.48" stroke-dashoffset="565.48" />
+                                </svg>
+                                <div class="cycle-wheel-text">
+                                    <span class="cycle-day-number" id="currentCycleDay">-</span>
+                                    <span class="cycle-day-label">Cycle Day</span>
+                                    <span class="cycle-phase-badge" id="currentCyclePhase">No Data</span>
+                                </div>
+                            </div>
+                            
+                            <div class="stats-strip">
+                                <div class="stat-box">
+                                    <div class="stat-value" id="statsPeriodStart">-</div>
+                                    <div class="stat-label">Last Period Start</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-value" id="statsNextPeriod">-</div>
+                                    <div class="stat-label">Next Period (Est.)</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-value" id="statsDaysToPeriod">-</div>
+                                    <div class="stat-label">Days Until Period</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-right">
+                        <div class="card">
+                            <div class="card-title">🌿 Quick Actions</div>
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                <button class="btn btn-primary" onclick="navigateTo('log')">✏️ Log Period Dates</button>
+                                <button class="btn btn-secondary" onclick="navigateTo('symptom')">🌿 Log Daily Symptoms</button>
+                                <button class="btn btn-purple" onclick="navigateTo('prediction')">✨ View AI Health Insights</button>
+                            </div>
+                        </div>
                         
-                        <div id="resultContent" class="hidden space-y-4">
-                            <div class="bg-white p-4 rounded-lg shadow-sm border border-rose-100">
-                                <h4 class="font-bold text-rose-600 mb-1">📅 Next Period Window</h4>
-                                <p id="outPeriod" class="text-gray-700"></p>
+                        <div class="card">
+                            <div class="card-title">💡 Daily Wellness Tip</div>
+                            <p class="text-secondary" id="dailyWellnessTip" style="font-size: 0.95rem; line-height: 1.5;">
+                                Log at least two consecutive periods to receive personalized cycle statistics and precise ovulation estimates.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. LOG PERIOD VIEW -->
+            <section id="log-view" class="view-section">
+                <div class="view-header">
+                    <h1 class="view-title">Log Period Cycle</h1>
+                    <p class="view-subtitle">Add past cycles or track your ongoing menstruation.</p>
+                </div>
+                
+                <div style="max-width: 600px;">
+                    <div class="card" style="margin-bottom: 2rem;">
+                        <div class="card-title" id="logFormTitle">🌸 Log a Cycle Entry</div>
+                        <form id="cycleLogForm">
+                            <input type="hidden" id="editLogIndex" value="-1">
+                            <div class="form-group">
+                                <label class="form-label" for="startDate">Start Date</label>
+                                <input type="date" id="startDate" required class="form-control">
                             </div>
-                            <div class="bg-white p-4 rounded-lg shadow-sm border border-rose-100">
-                                <h4 class="font-bold text-purple-600 mb-1">✨ Ovulation / Fertile Phase</h4>
-                                <p id="outOvulation" class="text-gray-700"></p>
+                            <div class="form-group">
+                                <label class="form-label" for="endDate">End Date (Optional)</label>
+                                <input type="date" id="endDate" class="form-control">
+                                <small style="color: var(--text-secondary); margin-top: 0.25rem;">Leave empty if the period is currently active/ongoing.</small>
                             </div>
-                            <div class="bg-white p-4 rounded-lg shadow-sm border border-rose-100">
-                                <h4 class="font-bold text-amber-600 mb-1">📊 Cycle Status</h4>
-                                <p id="outRegularity" class="text-gray-700"></p>
+                            <div class="form-group">
+                                <label class="form-label" for="flowIntensity">Flow Intensity</label>
+                                <select id="flowIntensity" class="form-control">
+                                    <option value="Light">Light</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="Heavy">Heavy</option>
+                                </select>
                             </div>
-                            <div class="bg-white p-4 rounded-lg shadow-sm border border-rose-100">
-                                <h4 class="font-bold text-emerald-600 mb-1">🌿 Health & Wellness Insights</h4>
-                                <p id="outInsights" class="text-gray-700 whitespace-pre-line"></p>
+                            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                                <button type="submit" class="btn btn-primary" id="saveLogBtn">💾 Save Log Entry</button>
+                                <button type="button" class="btn btn-secondary" onclick="resetLogForm()">Reset</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="card" id="ongoingPeriodCard" style="display: none;">
+                        <div class="card-title" style="color: var(--accent);">🌸 Ongoing Period Active</div>
+                        <p class="text-secondary" style="font-size: 0.9rem; margin-bottom: 1.25rem;">
+                            You currently have an active period logged starting on <b id="ongoingStartDate">-</b>.
+                        </p>
+                        <button class="btn btn-secondary btn-small" id="endPeriodTodayBtn">🩸 Mark Period Ended Today</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. CYCLE HISTORY VIEW -->
+            <section id="history-view" class="view-section">
+                <div class="view-header">
+                    <h1 class="view-title">Cycle History</h1>
+                    <p class="view-subtitle">Chronological record of your logged cycles and statistics.</p>
+                </div>
+                
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-title">📊 Cycle Metrics & Averages</div>
+                    <div class="stats-strip">
+                        <div class="stat-box">
+                            <div class="stat-value" id="avgCycleLen">-</div>
+                            <div class="stat-label">Avg. Cycle Length</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="avgPeriodLen">-</div>
+                            <div class="stat-label">Avg. Period Flow</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="totalCyclesCount">-</div>
+                            <div class="stat-label">Total Logged Cycles</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">📅 Logged Entries</div>
+                    <div id="noLogsState" class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <p class="empty-state-text">No period cycle entries found. Go to the "Log Period" page to record your first entry.</p>
+                    </div>
+                    <div id="historyTableContainer" class="table-container" style="display: none;">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Period Length</th>
+                                    <th>Cycle Length</th>
+                                    <th>Flow</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <!-- Dynamically rendered -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. PREDICTION VIEW -->
+            <section id="prediction-view" class="view-section">
+                <div class="view-header">
+                    <h1 class="view-title">AI Predictive Analytics</h1>
+                    <p class="view-subtitle">Estimated menstruation dates, fertility windows, and deep health insights powered by Groq.</p>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="dashboard-left">
+                        <div class="card">
+                            <div class="card-title">🔮 Next 3 Months Estimate</div>
+                            <div class="predictions-timeline" id="predictionsList">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-right">
+                        <div class="card">
+                            <div class="card-title">✨ Deep AI Assistant Insights</div>
+                            <p class="text-secondary" style="font-size: 0.9rem; line-height: 1.5; margin-bottom: 1.25rem;">
+                                Request custom clinical advice and analysis from our Reproductive Health AI model based on your history and notes.
+                            </p>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="aiPromptNotes">Special Questions or Observations</label>
+                                <textarea id="aiPromptNotes" class="form-control" placeholder="Ask about mood shifts, cramps, patterns, or wellness advice..."></textarea>
+                            </div>
+                            
+                            <button class="btn btn-purple" id="triggerAiBtn">✨ Generate AI Analysis</button>
+                            
+                            <div id="aiLoadingSpinner" class="spinner" style="display: none;"></div>
+                            
+                            <div id="aiResultContainer" class="ai-output-box" style="display: none;">
+                                <div style="margin-bottom: 1rem;">
+                                    <span class="badge badge-purple" style="margin-bottom: 0.5rem;">AI Health Assistant</span>
+                                    <div id="aiOutPeriod" style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--accent);"></div>
+                                    <div id="aiOutOvulation" style="font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--purple);"></div>
+                                    <div id="aiOutRegularity" style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--amber);"></div>
+                                    <div id="aiOutInsights" style="font-size: 0.9rem; line-height: 1.5; border-top: 1px solid var(--border-color); padding-top: 0.75rem; white-space: pre-line;"></div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
+            </section>
+
+            <!-- 5. SYMPTOM VIEW -->
+            <section id="symptom-view" class="view-section">
+                <div class="view-header">
+                    <h1 class="view-title">Symptom & Mood Log</h1>
+                    <p class="view-subtitle">Track daily changes to physical symptoms and emotional well-being.</p>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="dashboard-left">
+                        <div class="card">
+                            <div class="card-title">📅 Select Date</div>
+                            <div class="calendar-widget">
+                                <div class="calendar-header">
+                                    <span class="calendar-month-year" id="calMonthYear">July 2026</span>
+                                    <div style="display: flex; gap: 0.5rem;">
+                                        <button class="calendar-nav-btn" onclick="prevMonth()">◀</button>
+                                        <button class="calendar-nav-btn" onclick="nextMonth()">▶</button>
+                                    </div>
+                                </div>
+                                <div class="calendar-weekdays">
+                                    <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+                                </div>
+                                <div class="calendar-days" id="calendarDaysGrid">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.8rem;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--accent);"></span>
+                                    <span>Period Days Logged</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <span style="display:inline-block; width:12px; height:12px; border-radius:50%; border:2px dashed var(--accent);"></span>
+                                    <span>Predicted Period Days</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--purple);"></span>
+                                    <span>Estimated Ovulation Day</span>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <span style="display:inline-block; width:4px; height:4px; border-radius:50%; background:var(--text-primary); margin-left: 4px;"></span>
+                                    <span>Symptom Log Entry Present</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-right">
+                        <div class="card" id="symptomFormCard">
+                            <div class="card-title" id="selectedDateTitle">🌿 Symptoms for YYYY-MM-DD</div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Physical Symptoms</label>
+                                <div class="pill-grid" id="symptomPills">
+                                    <!-- Dynamic elements -->
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Emotional Moods</label>
+                                <div class="pill-grid" id="moodPills">
+                                    <!-- Dynamic elements -->
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="dailyLogNotes">Notes / Diary Entry</label>
+                                <textarea id="dailyLogNotes" class="form-control" placeholder="How do you feel today?"></textarea>
+                            </div>
+                            
+                            <button class="btn btn-primary" id="saveDailyLogsBtn">💾 Save Daily Symptoms</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. ALERTS VIEW -->
+            <section id="alerts-view" class="view-section">
+                <div class="view-header">
+                    <h1 class="view-title">Irregularity & Health Alerts</h1>
+                    <p class="view-subtitle">Automated warnings and clinical analysis based on your menstrual logs.</p>
+                </div>
+                
+                <div style="max-width: 800px;">
+                    <div class="card" style="margin-bottom: 2rem;">
+                        <div class="card-title">⚠️ Cycle Anomaly Scan</div>
+                        <div id="alertsContainer">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">🌿 Educational Wellness Information</div>
+                        <p class="text-secondary" style="font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem;">
+                            A regular menstrual cycle typically ranges between <b>21 and 35 days</b>, with bleeding lasting between <b>3 and 7 days</b>. Variations of a few days are common due to stress, changes in nutrition, physical routines, or hormonal shifts.
+                        </p>
+                        <p class="text-secondary" style="font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem;">
+                            If you experience continuous irregularities (such as missed periods for multiple months, cycles shorter than 21 days or longer than 35 days, or bleeding extending beyond 8 days), it is advisable to consult a healthcare professional.
+                        </p>
+                        <div class="alert-box alert-box-health" style="margin-top: 1.5rem;">
+                            <span class="alert-icon">🩺</span>
+                            <div class="alert-content">
+                                <h4>Medical Disclaimer</h4>
+                                <p>This application provides calculations, forecasts, and AI wellness suggestions for tracking purposes only. It does not constitute medical advice or substitute professional clinical diagnostics. Never use fertile predictions as a primary method of contraception.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. SETTINGS VIEW -->
+            <section id="settings-view" class="view-section">
+                <div class="view-header">
+                    <h1 class="view-title">Settings & Profile</h1>
+                    <p class="view-subtitle">Manage your personal demographics, preferences, and data synchronization.</p>
+                </div>
+                
+                <div style="max-width: 600px; display: flex; flex-direction: column; gap: 2rem;">
+                    <div class="card">
+                        <div class="card-title">👤 User Demographics</div>
+                        <form id="profileForm">
+                            <div class="form-group">
+                                <label class="form-label" for="userName">Name</label>
+                                <input type="text" id="userName" required class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="userAge">Age</label>
+                                <input type="number" id="userAge" required min="1" max="120" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="defaultCycleLen">Typical Cycle Length (Days)</label>
+                                <input type="number" id="defaultCycleLen" required min="15" max="90" class="form-control">
+                                <small style="color: var(--text-secondary);">Used for estimates when historical data isn't available.</small>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="defaultPeriodLen">Typical Period Flow Duration (Days)</label>
+                                <input type="number" id="defaultPeriodLen" required min="2" max="20" class="form-control">
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">💾 Save Profile Settings</button>
+                        </form>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">⚙️ Data & Backup Controls</div>
+                        <p class="text-secondary" style="font-size: 0.85rem; margin-bottom: 1.25rem;">
+                            All tracker records are saved locally on your browser. Use the buttons below to export your metrics or clear the database.
+                        </p>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <div style="display: flex; gap: 1rem;">
+                                <button class="btn btn-secondary btn-small" onclick="exportData()">📤 Export Data (JSON)</button>
+                                <label class="btn btn-secondary btn-small" style="display: inline-flex; align-items:center; cursor:pointer; width:auto; margin:0;">
+                                    📥 Import Data (JSON)
+                                    <input type="file" id="importFileInput" style="display:none;" onchange="importData(event)">
+                                </label>
+                            </div>
+                            <button class="btn btn-danger btn-small" onclick="clearData()">🗑️ Delete All Tracker Records</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
     </div>
 
+    <!-- Application Script Logic -->
     <script>
-        const logs = [];
-        const logForm = document.getElementById('logForm');
-        const logsContainer = document.getElementById('logsContainer');
-        const noLogsText = document.getElementById('noLogsText');
-        const analyzeBtn = document.getElementById('analyzeBtn');
-        
-        const loadingSpinner = document.getElementById('loadingSpinner');
-        const placeholderText = document.getElementById('placeholderText');
-        const resultContent = document.getElementById('resultContent');
+        // Core Definitions
+        const AVAILABLE_SYMPTOMS = [
+            { id: "cramps", name: "Cramps", emoji: "⚡" },
+            { id: "headache", name: "Headache", emoji: "🤕" },
+            { id: "bloating", name: "Bloating", emoji: "🎈" },
+            { id: "fatigue", name: "Fatigue", emoji: "🥱" },
+            { id: "tender_breasts", name: "Tender Breasts", emoji: "🍒" },
+            { id: "backache", name: "Backache", emoji: "🪵" },
+            { id: "acne", name: "Acne", emoji: "🧼" }
+        ];
 
-        // Form Submission - Storing temporary data logs locally
-        logForm.addEventListener('submit', (e) => {
-            e.preventDefault();
+        const AVAILABLE_MOODS = [
+            { id: "happy", name: "Happy", emoji: "😊" },
+            { id: "energetic", name: "Energetic", emoji: "⚡" },
+            { id: "calm", name: "Calm", emoji: "😌" },
+            { id: "sad", name: "Sad", emoji: "😢" },
+            { id: "anxious", name: "Anxious", emoji: "😰" },
+            { id: "irritable", name: "Irritable", emoji: "😠" },
+            { id: "tired", name: "Tired", emoji: "😴" }
+        ];
+
+        // State Manager
+        const AppState = {
+            profile: {
+                name: "User Profile",
+                age: 28,
+                defaultCycleLen: 28,
+                defaultPeriodLen: 5,
+                theme: "light"
+            },
+            logs: [], // Array of { start_date: 'YYYY-MM-DD', end_date: 'YYYY-MM-DD'|null, flow_intensity: 'Light'|'Medium'|'Heavy' }
+            symptoms: {}, // Object keyed by YYYY-MM-DD: { symptoms: [], moods: [], note: "" }
             
-            const start_date = document.getElementById('startDate').value;
-            const end_date = document.getElementById('endDate').value || null;
-            const flow_intensity = document.getElementById('flowIntensity').value;
+            // Loaded statistics
+            calculatedAvgCycle: 28,
+            calculatedAvgPeriod: 5,
+            
+            // Save state to localStorage
+            save() {
+                localStorage.setItem("ai_cycle_tracker_profile", JSON.stringify(this.profile));
+                localStorage.setItem("ai_cycle_tracker_logs", JSON.stringify(this.logs));
+                localStorage.setItem("ai_cycle_tracker_symptoms", JSON.stringify(this.symptoms));
+            },
+            
+            // Load state from localStorage
+            load() {
+                const profileStr = localStorage.getItem("ai_cycle_tracker_profile");
+                if (profileStr) this.profile = JSON.parse(profileStr);
+                
+                const logsStr = localStorage.getItem("ai_cycle_tracker_logs");
+                if (logsStr) this.logs = JSON.parse(logsStr);
+                
+                const symptomsStr = localStorage.getItem("ai_cycle_tracker_symptoms");
+                if (symptomsStr) this.symptoms = JSON.parse(symptomsStr);
+                
+                this.recalculateAverages();
+            },
+            
+            // Recompute stats dynamically
+            recalculateAverages() {
+                // Ensure logs are sorted chronologically
+                this.logs.sort((a, b) => new Date(a.start_date) - new Date(b.start_date));
+                
+                // Calculate average period duration (only completed logs)
+                let completedPeriodCount = 0;
+                let totalPeriodDays = 0;
+                this.logs.forEach(log => {
+                    if (log.end_date) {
+                        const start = new Date(log.start_date);
+                        const end = new Date(log.end_date);
+                        const diffTime = Math.abs(end - start);
+                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                        totalPeriodDays += diffDays;
+                        completedPeriodCount++;
+                    }
+                });
+                
+                this.calculatedAvgPeriod = completedPeriodCount > 0 
+                    ? Math.round(totalPeriodDays / completedPeriodCount) 
+                    : this.profile.defaultPeriodLen;
+                
+                // Calculate average cycle length (intervals between consecutive start dates)
+                if (this.logs.length >= 2) {
+                    let totalCycleDays = 0;
+                    let intervalsCount = 0;
+                    for (let i = 1; i < this.logs.length; i++) {
+                        const prevStart = new Date(this.logs[i - 1].start_date);
+                        const currStart = new Date(this.logs[i].start_date);
+                        const diffTime = Math.abs(currStart - prevStart);
+                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                        totalCycleDays += diffDays;
+                        intervalsCount++;
+                    }
+                    this.calculatedAvgCycle = intervalsCount > 0 
+                        ? Math.round(totalCycleDays / intervalsCount) 
+                        : this.profile.defaultCycleLen;
+                } else {
+                    this.calculatedAvgCycle = this.profile.defaultCycleLen;
+                }
+            }
+        };
 
-            // Save log payload parameters
-            logs.push({ start_date, end_date, flow_intensity });
+        // Navigation Controller
+        function navigateTo(viewName) {
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(view => {
+                view.classList.remove('active');
+            });
+            
+            // Show target view
+            const targetView = document.getElementById(`${viewName}-view`);
+            if (targetView) targetView.classList.add('active');
+            
+            // Update Navigation Menu indicators
+            document.querySelectorAll('.nav-menu .nav-item').forEach(item => {
+                if (item.getAttribute('data-view') === viewName) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
 
-            // Update DOM log list
-            noLogsText.classList.add('hidden');
-            const logItem = document.createElement('div');
-            logItem.className = 'flex justify-between items-center bg-white p-2 rounded border shadow-xs text-xs';
-            logItem.innerHTML = `<span>📅 <b>Start:</b> ${start_date} | <b>End:</b> ${end_date || 'Ongoing'}</span> 
-                                 <span class="px-2 py-0.5 bg-rose-100 text-rose-700 rounded-full font-bold">${flow_intensity}</span>`;
-            logsContainer.appendChild(logItem);
+            document.querySelectorAll('.mobile-nav button').forEach(item => {
+                if (item.getAttribute('data-view') === viewName) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
 
-            logForm.reset();
+            // Perform View Specific rendering updates
+            if (viewName === 'home') renderDashboard();
+            else if (viewName === 'history') renderHistory();
+            else if (viewName === 'prediction') renderPredictions();
+            else if (viewName === 'symptom') renderSymptomCalendar();
+            else if (viewName === 'alerts') renderAlerts();
+            else if (viewName === 'settings') loadSettings();
+        }
+
+        // Global DOM Elements
+        let selectedSymptomDate = getTodayString();
+        let currentCalendarMonth = new Date().getMonth();
+        let currentCalendarYear = new Date().getFullYear();
+
+        // Initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            AppState.load();
+            
+            // Register Navigation Click Listeners
+            document.querySelectorAll('.sidebar .nav-item, .mobile-nav button').forEach(item => {
+                item.addEventListener('click', () => {
+                    const view = item.getAttribute('data-view');
+                    navigateTo(view);
+                });
+            });
+
+            // Theme toggle registration
+            const themeBtn = document.getElementById("themeToggleBtn");
+            themeBtn.addEventListener("click", () => {
+                const currentTheme = document.documentElement.getAttribute("data-theme");
+                const newTheme = currentTheme === "dark" ? "light" : "dark";
+                document.documentElement.setAttribute("data-theme", newTheme);
+                AppState.profile.theme = newTheme;
+                AppState.save();
+            });
+
+            // Apply Theme
+            document.documentElement.setAttribute("data-theme", AppState.profile.theme || "light");
+
+            // Setup Profile Form Submit
+            document.getElementById('profileForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                AppState.profile.name = document.getElementById('userName').value;
+                AppState.profile.age = parseInt(document.getElementById('userAge').value);
+                AppState.profile.defaultCycleLen = parseInt(document.getElementById('defaultCycleLen').value);
+                AppState.profile.defaultPeriodLen = parseInt(document.getElementById('defaultPeriodLen').value);
+                
+                AppState.recalculateAverages();
+                AppState.save();
+                
+                updateProfileDisplays();
+                alert("Profile changes updated successfully!");
+                navigateTo('home');
+            });
+
+            // Setup Log Form Submit
+            document.getElementById('cycleLogForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const startDateVal = document.getElementById('startDate').value;
+                const endDateVal = document.getElementById('endDate').value || null;
+                const flowVal = document.getElementById('flowIntensity').value;
+                const editIndex = parseInt(document.getElementById('editLogIndex').value);
+
+                // Date Validations
+                if (endDateVal && new Date(endDateVal) < new Date(startDateVal)) {
+                    alert("End Date cannot be earlier than Start Date.");
+                    return;
+                }
+
+                // Check for overlapping dates (except the currently edited index)
+                let overlap = false;
+                AppState.logs.forEach((log, idx) => {
+                    if (idx === editIndex) return;
+                    
+                    const startA = new Date(log.start_date);
+                    const endA = log.end_date ? new Date(log.end_date) : null;
+                    const startB = new Date(startDateVal);
+                    const endB = endDateVal ? new Date(endDateVal) : null;
+
+                    if (endA && endB) {
+                        if (startB <= endA && startA <= endB) overlap = true;
+                    } else if (!endA && endB) {
+                        if (startB <= startA && startA <= endB) overlap = true;
+                    } else if (endA && !endB) {
+                        if (startB <= endA) overlap = true;
+                    } else {
+                        overlap = true; // Two active ongoing periods not allowed
+                    }
+                });
+
+                if (overlap) {
+                    alert("The dates logged overlap with an existing period. Please select clear dates.");
+                    return;
+                }
+
+                if (editIndex >= 0) {
+                    AppState.logs[editIndex] = { start_date: startDateVal, end_date: endDateVal, flow_intensity: flowVal };
+                } else {
+                    AppState.logs.push({ start_date: startDateVal, end_date: endDateVal, flow_intensity: flowVal });
+                }
+
+                AppState.recalculateAverages();
+                AppState.save();
+                resetLogForm();
+                navigateTo('history');
+            });
+
+            // End Period Today button helper
+            document.getElementById('endPeriodTodayBtn').addEventListener('click', () => {
+                const ongoingIndex = AppState.logs.findIndex(log => !log.end_date);
+                if (ongoingIndex >= 0) {
+                    const todayStr = getTodayString();
+                    if (new Date(todayStr) < new Date(AppState.logs[ongoingIndex].start_date)) {
+                        alert("Today's date is before the period start date.");
+                        return;
+                    }
+                    AppState.logs[ongoingIndex].end_date = todayStr;
+                    AppState.recalculateAverages();
+                    AppState.save();
+                    resetLogForm();
+                    navigateTo('history');
+                }
+            });
+
+            // Symptom Save Button
+            document.getElementById('saveDailyLogsBtn').addEventListener('click', () => {
+                saveSelectedDailySymptoms();
+            });
+
+            // AI Insight Trigger Button
+            document.getElementById('triggerAiBtn').addEventListener('click', () => {
+                fetchAiInsights();
+            });
+
+            // Initialize app widgets
+            updateProfileDisplays();
+            renderDashboard();
+            renderSymptomPillSelectors();
         });
 
-        // Trigger AI Request Analysis Endpoint
-        analyzeBtn.addEventListener('click', async () => {
-            if (logs.length === 0) {
-                alert("Please add at least one logged cycle to analyze.");
+        // Date Helpers
+        function getTodayString() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function formatDisplayDate(dateStr) {
+            if (!dateStr) return "-";
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function addDays(dateStr, days) {
+            const date = new Date(dateStr);
+            date.setDate(date.getDate() + days);
+            const yyyy = date.getFullYear();
+            const mm = String(date.getMonth() + 1).padStart(2, '0');
+            const dd = String(date.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function getDaysDiff(date1Str, date2Str) {
+            const d1 = new Date(date1Str);
+            const d2 = new Date(date2Str);
+            const diff = d2 - d1;
+            return Math.round(diff / (1000 * 60 * 60 * 24));
+        }
+
+        // Profile Display Alignment
+        function updateProfileDisplays() {
+            document.getElementById('userNameDisplay').innerText = AppState.profile.name || "User Profile";
+            document.getElementById('userAgeDisplay').innerText = AppState.profile.age || "28";
+            document.getElementById('avatarLetter').innerText = (AppState.profile.name || "U").charAt(0).toUpperCase();
+        }
+
+        // --- DASHBOARD RENDERER ---
+        function renderDashboard() {
+            updateProfileDisplays();
+            
+            // Check for ongoing active period
+            const activeLog = AppState.logs.find(log => !log.end_date);
+            const ongoingCard = document.getElementById('ongoingPeriodCard');
+            if (activeLog) {
+                ongoingCard.style.display = 'block';
+                document.getElementById('ongoingStartDate').innerText = formatDisplayDate(activeLog.start_date);
+            } else {
+                ongoingCard.style.display = 'none';
+            }
+
+            // Stats setup
+            if (AppState.logs.length === 0) {
+                document.getElementById('currentCycleDay').innerText = "-";
+                document.getElementById('currentCyclePhase').innerText = "No Data";
+                document.getElementById('currentCyclePhase').className = "cycle-phase-badge badge-light";
+                document.getElementById('statsPeriodStart').innerText = "-";
+                document.getElementById('statsNextPeriod').innerText = "-";
+                document.getElementById('statsDaysToPeriod').innerText = "-";
+                
+                // SVG Progress reset
+                document.getElementById('cycleProgressCircle').style.strokeDashoffset = 565.48;
                 return;
             }
 
-            // UI Layout States Toggle
-            placeholderText.classList.add('hidden');
-            resultContent.classList.add('hidden');
-            loadingSpinner.classList.remove('hidden');
+            // Find last period start date
+            const lastLog = AppState.logs[AppState.logs.length - 1];
+            document.getElementById('statsPeriodStart').innerText = formatDisplayDate(lastLog.start_date);
 
-            const payload = {
-                logs: logs,
-                user_notes: document.getElementById('userNotes').value
-            };
+            // Calculations
+            const todayStr = getTodayString();
+            const cycleDay = getDaysDiff(lastLog.start_date, todayStr) + 1;
+            const avgCycle = AppState.calculatedAvgCycle;
+            const avgPeriod = AppState.calculatedAvgPeriod;
+            
+            // Predict next period date
+            const nextPeriodStart = addDays(lastLog.start_date, avgCycle);
+            document.getElementById('statsNextPeriod').innerText = formatDisplayDate(nextPeriodStart);
+
+            // Days left until period
+            const daysToPeriod = getDaysDiff(todayStr, nextPeriodStart);
+            document.getElementById('statsDaysToPeriod').innerText = daysToPeriod > 0 ? daysToPeriod : (daysToPeriod === 0 ? "Today" : `Overdue by ${Math.abs(daysToPeriod)}d`);
+
+            // Wheel Cycle Day and Progress Alignment
+            if (cycleDay > 0 && cycleDay <= avgCycle + 10) { // Support reasonable cycle days
+                document.getElementById('currentCycleDay').innerText = cycleDay;
+                
+                // SVG Circle Progress (Limit to 100%)
+                const percentage = Math.min(Math.max((cycleDay - 1) / avgCycle, 0), 1);
+                // stroke-dasharray = 565.48
+                const strokeOffset = 565.48 - (percentage * 565.48);
+                document.getElementById('cycleProgressCircle').style.strokeDashoffset = strokeOffset;
+            } else {
+                document.getElementById('currentCycleDay').innerText = "-";
+                document.getElementById('cycleProgressCircle').style.strokeDashoffset = 565.48;
+            }
+
+            // Determine Phase
+            let phase = "Luteal Phase";
+            let badgeClass = "badge-rose";
+            
+            if (lastLog && !lastLog.end_date && cycleDay <= avgPeriod) {
+                phase = "Menstruation Flow 🩸";
+                badgeClass = "badge-rose";
+            } else if (cycleDay <= avgPeriod) {
+                phase = "Menstruation Flow 🩸";
+                badgeClass = "badge-rose";
+            } else {
+                const ovulationDay = avgCycle - 14;
+                const fertileStart = ovulationDay - 5;
+                const fertileEnd = ovulationDay + 1;
+
+                if (cycleDay > avgPeriod && cycleDay < fertileStart) {
+                    phase = "Follicular Phase ⚡";
+                    badgeClass = "badge-emerald";
+                } else if (cycleDay >= fertileStart && cycleDay <= fertileEnd) {
+                    phase = "Fertile Window 💜";
+                    badgeClass = "badge-purple";
+                } else if (cycleDay > fertileEnd && cycleDay <= avgCycle) {
+                    phase = "Luteal Phase 🌿";
+                    badgeClass = "badge-amber";
+                } else {
+                    phase = "Late / Delay ⚠️";
+                    badgeClass = "badge-light";
+                }
+            }
+            
+            const phaseBadge = document.getElementById('currentCyclePhase');
+            phaseBadge.innerText = phase;
+            phaseBadge.className = `cycle-phase-badge ${badgeClass}`;
+
+            // Wellness Tips Selection
+            let tip = "Log at least two consecutive periods to receive personalized cycle statistics and precise ovulation estimates.";
+            if (AppState.logs.length >= 1) {
+                if (phase.includes("Menstruation")) {
+                    tip = "Stay hydrated and consider light stretches. Iron-rich foods like leafy greens, pulses, and lean proteins help rebuild energy.";
+                } else if (phase.includes("Follicular")) {
+                    tip = "Your energy levels are starting to climb. This is an excellent phase for strength workouts, starting projects, and active social engagements.";
+                } else if (phase.includes("Fertile")) {
+                    tip = "Estimated ovulation window. Ideal fertile time if conceiving. Take extra care if tracking hormonal shifts.";
+                } else if (phase.includes("Luteal")) {
+                    tip = "Progesterone levels are peaking. Prioritize magnesium-rich snacks (like almonds or dark chocolate) and warm herbal tea to ease PMS symptoms.";
+                } else {
+                    tip = "If your period is late by more than a week, consider taking a wellness review, checking hydration, or taking a pregnancy test if relevant.";
+                }
+            }
+            document.getElementById('dailyWellnessTip').innerText = tip;
+        }
+
+        // --- CYCLE LOG FORM RESET ---
+        function resetLogForm() {
+            document.getElementById('cycleLogForm').reset();
+            document.getElementById('editLogIndex').value = "-1";
+            document.getElementById('logFormTitle').innerText = "🌸 Log a Cycle Entry";
+            document.getElementById('saveLogBtn').innerText = "💾 Save Log Entry";
+            
+            // Set default date to today
+            document.getElementById('startDate').value = getTodayString();
+        }
+
+        // --- HISTORY RENDERING ---
+        function renderHistory() {
+            const tbody = document.getElementById('historyTableBody');
+            const noLogsState = document.getElementById('noLogsState');
+            const tableContainer = document.getElementById('historyTableContainer');
+
+            tbody.innerHTML = '';
+            
+            // Display Averages
+            document.getElementById('avgCycleLen').innerText = AppState.logs.length >= 2 ? `${AppState.calculatedAvgCycle} days` : `${AppState.profile.defaultCycleLen} days (Est.)`;
+            document.getElementById('avgPeriodLen').innerText = `${AppState.calculatedAvgPeriod} days`;
+            document.getElementById('totalCyclesCount').innerText = AppState.logs.length;
+
+            if (AppState.logs.length === 0) {
+                noLogsState.style.display = 'flex';
+                tableContainer.style.display = 'none';
+                return;
+            }
+
+            noLogsState.style.display = 'none';
+            tableContainer.style.display = 'block';
+
+            // Populate Table
+            AppState.logs.forEach((log, index) => {
+                const tr = document.createElement('tr');
+                
+                // Calculate bleeding duration
+                let bleedingLen = "-";
+                if (log.end_date) {
+                    bleedingLen = `${getDaysDiff(log.start_date, log.end_date) + 1} days`;
+                } else {
+                    bleedingLen = `<span class="badge badge-rose">Ongoing</span>`;
+                }
+
+                // Calculate cycle interval (length since previous start)
+                let cycleLen = "-";
+                if (index > 0) {
+                    cycleLen = `${getDaysDiff(AppState.logs[index - 1].start_date, log.start_date)} days`;
+                }
+
+                // Badges for flow
+                let flowBadge = `<span class="badge badge-light">${log.flow_intensity}</span>`;
+                if (log.flow_intensity === 'Heavy') {
+                    flowBadge = `<span class="badge badge-rose">${log.flow_intensity}</span>`;
+                } else if (log.flow_intensity === 'Medium') {
+                    flowBadge = `<span class="badge badge-purple">${log.flow_intensity}</span>`;
+                }
+
+                tr.innerHTML = `
+                    <td><b>${formatDisplayDate(log.start_date)}</b></td>
+                    <td>${formatDisplayDate(log.end_date)}</td>
+                    <td>${bleedingLen}</td>
+                    <td>${cycleLen}</td>
+                    <td>${flowBadge}</td>
+                    <td style="text-align: right; display: flex; gap: 0.5rem; justify-content: flex-end;">
+                        <button class="btn btn-secondary btn-small" onclick="editLog(${index})" style="padding: 0.25rem 0.5rem; font-size:0.75rem;">✏️ Edit</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteLog(${index})" style="padding: 0.25rem 0.5rem; font-size:0.75rem;">🗑️ Del</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function editLog(index) {
+            const log = AppState.logs[index];
+            document.getElementById('startDate').value = log.start_date;
+            document.getElementById('endDate').value = log.end_date || "";
+            document.getElementById('flowIntensity').value = log.flow_intensity;
+            document.getElementById('editLogIndex').value = index;
+            
+            document.getElementById('logFormTitle').innerText = "✏️ Edit Cycle Entry";
+            document.getElementById('saveLogBtn').innerText = "💾 Update Entry";
+            
+            navigateTo('log');
+        }
+
+        function deleteLog(index) {
+            if (confirm("Are you sure you want to delete this period record? This will change cycle calculations.")) {
+                AppState.logs.splice(index, 1);
+                AppState.recalculateAverages();
+                AppState.save();
+                renderHistory();
+            }
+        }
+
+        // --- PREDICTIONS VIEW ---
+        function renderPredictions() {
+            const container = document.getElementById('predictionsList');
+            container.innerHTML = '';
+
+            if (AppState.logs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔮</div>
+                        <p class="empty-state-text">Add at least one logged cycle to estimate upcoming forecasting dates.</p>
+                    </div>`;
+                return;
+            }
+
+            const avgCycle = AppState.calculatedAvgCycle;
+            const avgPeriod = AppState.calculatedAvgPeriod;
+            
+            let lastStart = AppState.logs[AppState.logs.length - 1].start_date;
+
+            // Generate 3 future predictions
+            for (let i = 1; i <= 3; i++) {
+                const predictedStart = addDays(lastStart, avgCycle * i);
+                const predictedEnd = addDays(predictedStart, avgPeriod - 1);
+                
+                const ovulationDay = addDays(predictedStart, avgCycle - 14);
+                const fertileStart = addDays(ovulationDay, -5);
+                const fertileEnd = addDays(ovulationDay, 1);
+
+                const card = document.createElement('div');
+                card.className = 'prediction-card';
+                card.innerHTML = `
+                    <div class="prediction-info">
+                        <div class="prediction-title">🌸 Period Forecast ${i}</div>
+                        <div class="prediction-range">
+                            📅 <b>Dates:</b> ${formatDisplayDate(predictedStart)} to ${formatDisplayDate(predictedEnd)} <span style="font-size:0.75rem; color:var(--text-secondary);">(${avgPeriod} days)</span>
+                        </div>
+                        <div style="font-size: 0.8rem; margin-top: 0.5rem; color: var(--purple);">
+                            ✨ <b>Fertile Phase:</b> ${formatDisplayDate(fertileStart)} - ${formatDisplayDate(fertileEnd)}
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--purple-light); background: var(--purple); width: fit-content; padding: 0.15rem 0.5rem; border-radius:50px; font-weight:700; margin-top:0.25rem;">
+                            🥚 Ovulation: ${formatDisplayDate(ovulationDay)}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        // --- GROQ AI CHAT HANDLER ---
+        async function fetchAiInsights() {
+            if (AppState.logs.length === 0) {
+                alert("Please add at least one logged cycle before running AI diagnostics.");
+                return;
+            }
+
+            const notesVal = document.getElementById('aiPromptNotes').value;
+            const triggerBtn = document.getElementById('triggerAiBtn');
+            const spinner = document.getElementById('aiLoadingSpinner');
+            const resultBox = document.getElementById('aiResultContainer');
+
+            triggerBtn.disabled = true;
+            spinner.style.display = 'block';
+            resultBox.style.display = 'none';
+
+            // Gather and format structured data
+            const payloadLogs = AppState.logs.map(log => ({
+                start_date: log.start_date,
+                end_date: log.end_date,
+                flow_intensity: log.flow_intensity
+            }));
+
+            // Include symptoms in notes format to pass structured diagnostics to Groq
+            let compiledNotes = `Age: ${AppState.profile.age}. Default target: ${AppState.profile.defaultCycleLen} days.\n`;
+            compiledNotes += `User questions/notes: ${notesVal}\n\n`;
+            
+            // Format recent symptoms log
+            compiledNotes += "Recent daily symptoms logged:\n";
+            let sympEntries = Object.entries(AppState.symptoms).slice(-10); // last 10 entries
+            if (sympEntries.length > 0) {
+                sympEntries.forEach(([date, details]) => {
+                    compiledNotes += `- Date ${date}: Symptoms: [${details.symptoms.join(', ') || 'None'}], Moods: [${details.moods.join(', ') || 'None'}]. Note: ${details.note || 'None'}\n`;
+                });
+            } else {
+                compiledNotes += "None logged.\n";
+            }
 
             try {
-                // Post network connection to local FastAPI framework engine
                 const response = await fetch('http://127.0.0.1:8000/analyze-cycle', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify({
+                        logs: payloadLogs,
+                        user_notes: compiledNotes
+                    })
                 });
 
                 if (!response.ok) {
-                    throw new Error(`Server returned error status: ${response.status}`);
+                    throw new Error(`AI Service returned error status: ${response.status}`);
                 }
 
                 const data = await response.json();
                 let rawAnalysis = data.analysis.trim();
                 
-                // Bulletproof Fallback Extraction Logic
+                // Parse nested JSON object safely
                 if (rawAnalysis.includes("{")) {
                     rawAnalysis = rawAnalysis.substring(rawAnalysis.indexOf("{"), rawAnalysis.lastIndexOf("}") + 1);
                 }
 
                 const jsonAnalysis = JSON.parse(rawAnalysis);
 
-                // Populate elements dynamically
-                document.getElementById('outPeriod').innerText = jsonAnalysis.next_period_prediction || "No prediction data returned.";
-                document.getElementById('outOvulation').innerText = jsonAnalysis.estimated_ovulation_window || "No window data returned.";
-                document.getElementById('outRegularity').innerText = jsonAnalysis.cycle_regularity_status || "No status data returned.";
-                document.getElementById('outInsights').innerText = jsonAnalysis.health_insights || "No insights data returned.";
+                // Populate UI Card elements
+                document.getElementById('aiOutPeriod').innerHTML = `📅 <b>Next Period Prediction:</b> ${jsonAnalysis.next_period_prediction || 'N/A'}`;
+                document.getElementById('aiOutOvulation').innerHTML = `🥚 <b>Ovulation Window:</b> ${jsonAnalysis.estimated_ovulation_window || 'N/A'}`;
+                document.getElementById('aiOutRegularity').innerHTML = `📊 <b>Status:</b> ${jsonAnalysis.cycle_regularity_status || 'N/A'}`;
+                document.getElementById('aiOutInsights').innerHTML = `🌿 <b>Wellness Action Plan:</b>\n${jsonAnalysis.health_insights || 'N/A'}`;
 
-                // Show Content
-                loadingSpinner.classList.add('hidden');
-                resultContent.classList.remove('hidden');
-
+                resultBox.style.display = 'block';
             } catch (err) {
-                loadingSpinner.classList.add('hidden');
-                placeholderText.classList.remove('hidden');
-                placeholderText.innerHTML = `<span class="text-red-500 font-medium">⚠️ Error parsing data: ${err.message}. Please check if your FastAPI server is active in VS Code and try again.</span>`;
+                alert(`API Error: ${err.message}. Ensure your FastAPI backend server is running in your terminal.`);
+            } finally {
+                triggerBtn.disabled = false;
+                spinner.style.display = 'none';
             }
-        });
+        }
+
+        // --- SYMPTOM & MOOD SECTOR CALENDAR ---
+        function renderSymptomPillSelectors() {
+            const sympContainer = document.getElementById('symptomPills');
+            const moodContainer = document.getElementById('moodPills');
+
+            sympContainer.innerHTML = '';
+            moodContainer.innerHTML = '';
+
+            AVAILABLE_SYMPTOMS.forEach(item => {
+                const html = `
+                    <div>
+                        <input type="checkbox" id="symp_${item.id}" value="${item.name}" class="pill-checkbox" onchange="togglePillActive(this)">
+                        <label for="symp_${item.id}" class="pill-label">
+                            <span class="pill-emoji">${item.emoji}</span>
+                            <span>${item.name}</span>
+                        </label>
+                    </div>
+                `;
+                sympContainer.insertAdjacentHTML('beforeend', html);
+            });
+
+            AVAILABLE_MOODS.forEach(item => {
+                const html = `
+                    <div>
+                        <input type="checkbox" id="mood_${item.id}" value="${item.name}" class="pill-checkbox" onchange="togglePillActive(this)">
+                        <label for="mood_${item.id}" class="pill-label">
+                            <span class="pill-emoji">${item.emoji}</span>
+                            <span>${item.name}</span>
+                        </label>
+                    </div>
+                `;
+                moodContainer.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function togglePillActive(el) {
+            // Checkbox visual tracking done via CSS :checked selector
+        }
+
+        function renderSymptomCalendar() {
+            document.getElementById('calMonthYear').innerText = new Date(currentCalendarYear, currentCalendarMonth).toLocaleString('default', { month: 'long', year: 'numeric' });
+            
+            const grid = document.getElementById('calendarDaysGrid');
+            grid.innerHTML = '';
+
+            const firstDayIndex = new Date(currentCalendarYear, currentCalendarMonth, 1).getDay();
+            const lastDay = new Date(currentCalendarYear, currentCalendarMonth + 1, 0).getDate();
+
+            // Render empty cells for padding start of month
+            for (let i = 0; i < firstDayIndex; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'calendar-day empty';
+                grid.appendChild(emptyCell);
+            }
+
+            // Calculations for rendering period tags and prediction flags
+            const avgCycle = AppState.calculatedAvgCycle;
+            const avgPeriod = AppState.calculatedAvgPeriod;
+
+            // Render day elements
+            for (let day = 1; day <= lastDay; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'calendar-day';
+                dayCell.innerText = day;
+
+                // Build ISO Date string
+                const targetDateStr = `${currentCalendarYear}-${String(currentCalendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                dayCell.setAttribute('data-date', targetDateStr);
+
+                // Highlight Selected Day
+                if (targetDateStr === selectedSymptomDate) {
+                    dayCell.classList.add('selected-day');
+                }
+
+                // Check if this date falls inside any logged periods
+                let isPeriod = false;
+                AppState.logs.forEach(log => {
+                    const start = new Date(log.start_date);
+                    const target = new Date(targetDateStr);
+                    if (log.end_date) {
+                        const end = new Date(log.end_date);
+                        if (target >= start && target <= end) isPeriod = true;
+                    } else {
+                        if (target >= start) isPeriod = true;
+                    }
+                });
+
+                if (isPeriod) {
+                    dayCell.classList.add('period-active');
+                } else {
+                    // Check if date falls in predicted periods
+                    if (AppState.logs.length > 0) {
+                        const lastStart = AppState.logs[AppState.logs.length - 1].start_date;
+                        
+                        // Check for predicted period matching in next 3 months
+                        let isPredicted = false;
+                        let isOvulation = false;
+                        let isFertile = false;
+
+                        for (let pNum = 1; pNum <= 3; pNum++) {
+                            const pStart = addDays(lastStart, avgCycle * pNum);
+                            const pEnd = addDays(pStart, avgPeriod - 1);
+                            const oDay = addDays(pStart, avgCycle - 14);
+                            const fStart = addDays(oDay, -5);
+                            const fEnd = addDays(oDay, 1);
+
+                            if (targetDateStr >= pStart && targetDateStr <= pEnd) isPredicted = true;
+                            if (targetDateStr === oDay) isOvulation = true;
+                            if (targetDateStr >= fStart && targetDateStr <= fEnd) isFertile = true;
+                        }
+
+                        if (isPredicted) dayCell.classList.add('predicted-period');
+                        else if (isOvulation) dayCell.classList.add('ovulation-day');
+                        else if (isFertile) dayCell.classList.add('fertile-window');
+                    }
+                }
+
+                // Dot overlay if symptoms are logged on this date
+                if (AppState.symptoms[targetDateStr] && 
+                    (AppState.symptoms[targetDateStr].symptoms.length > 0 || 
+                     AppState.symptoms[targetDateStr].moods.length > 0 || 
+                     AppState.symptoms[targetDateStr].note)) {
+                    dayCell.classList.add('symptoms-logged');
+                }
+
+                // Click Action to load day's symptoms
+                dayCell.addEventListener('click', () => {
+                    selectSymptomDate(targetDateStr);
+                });
+
+                grid.appendChild(dayCell);
+            }
+
+            // Sync right detail panel
+            loadSelectedSymptomDetails();
+        }
+
+        function prevMonth() {
+            currentCalendarMonth--;
+            if (currentCalendarMonth < 0) {
+                currentCalendarMonth = 11;
+                currentCalendarYear--;
+            }
+            renderSymptomCalendar();
+        }
+
+        function nextMonth() {
+            currentCalendarMonth++;
+            if (currentCalendarMonth > 11) {
+                currentCalendarMonth = 0;
+                currentCalendarYear++;
+            }
+            renderSymptomCalendar();
+        }
+
+        function selectSymptomDate(dateStr) {
+            selectedSymptomDate = dateStr;
+            
+            // Update calendar grid selection border highlight
+            document.querySelectorAll('#calendarDaysGrid .calendar-day').forEach(el => {
+                if (el.getAttribute('data-date') === dateStr) {
+                    el.classList.add('selected-day');
+                } else {
+                    el.classList.remove('selected-day');
+                }
+            });
+
+            loadSelectedSymptomDetails();
+        }
+
+        function loadSelectedSymptomDetails() {
+            document.getElementById('selectedDateTitle').innerText = `🌿 Log for ${formatDisplayDate(selectedSymptomDate)}`;
+            
+            // Clear checks
+            document.querySelectorAll('#symptomFormCard .pill-checkbox').forEach(chk => {
+                chk.checked = false;
+            });
+            document.getElementById('dailyLogNotes').value = '';
+
+            // Load saved values if present
+            const saved = AppState.symptoms[selectedSymptomDate];
+            if (saved) {
+                saved.symptoms.forEach(sympName => {
+                    const matched = AVAILABLE_SYMPTOMS.find(x => x.name === sympName);
+                    if (matched) {
+                        const chk = document.getElementById(`symp_${matched.id}`);
+                        if (chk) chk.checked = true;
+                    }
+                });
+
+                saved.moods.forEach(moodName => {
+                    const matched = AVAILABLE_MOODS.find(x => x.name === moodName);
+                    if (matched) {
+                        const chk = document.getElementById(`mood_${matched.id}`);
+                        if (chk) chk.checked = true;
+                    }
+                });
+
+                document.getElementById('dailyLogNotes').value = saved.note || '';
+            }
+        }
+
+        function saveSelectedDailySymptoms() {
+            const loggedSymptoms = [];
+            AVAILABLE_SYMPTOMS.forEach(item => {
+                const chk = document.getElementById(`symp_${item.id}`);
+                if (chk && chk.checked) loggedSymptoms.push(item.name);
+            });
+
+            const loggedMoods = [];
+            AVAILABLE_MOODS.forEach(item => {
+                const chk = document.getElementById(`mood_${item.id}`);
+                if (chk && chk.checked) loggedMoods.push(item.name);
+            });
+
+            const noteVal = document.getElementById('dailyLogNotes').value.trim();
+
+            if (loggedSymptoms.length === 0 && loggedMoods.length === 0 && noteVal === '') {
+                // Delete key if completely cleared
+                delete AppState.symptoms[selectedSymptomDate];
+            } else {
+                AppState.symptoms[selectedSymptomDate] = {
+                    symptoms: loggedSymptoms,
+                    moods: loggedMoods,
+                    note: noteVal
+                };
+            }
+
+            AppState.save();
+            renderSymptomCalendar();
+            alert(`Daily logs saved for ${formatDisplayDate(selectedSymptomDate)}!`);
+        }
+
+        // --- ALERTS & IRREGULARITIES VIEW ---
+        function renderAlerts() {
+            const container = document.getElementById('alertsContainer');
+            container.innerHTML = '';
+
+            if (AppState.logs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⚠️</div>
+                        <p class="empty-state-text">No period entries logged. Please add cycle logs to verify regularity alerts.</p>
+                    </div>`;
+                return;
+            }
+
+            let alertCount = 0;
+
+            // 1. Check Cycle Length bounds (Oligomenorrhea vs Polymenorrhea)
+            if (AppState.logs.length >= 2) {
+                let shortCycles = 0;
+                let longCycles = 0;
+                let lengths = [];
+
+                for (let i = 1; i < AppState.logs.length; i++) {
+                    const diff = getDaysDiff(AppState.logs[i - 1].start_date, AppState.logs[i].start_date);
+                    lengths.push(diff);
+                    if (diff < 21) shortCycles++;
+                    if (diff > 35) longCycles++;
+                }
+
+                if (shortCycles > 0) {
+                    alertCount++;
+                    container.insertAdjacentHTML('beforeend', `
+                        <div class="alert-box alert-box-warning">
+                            <span class="alert-icon">⚠️</span>
+                            <div class="alert-content">
+                                <h4>Short Cycle Interval Detected</h4>
+                                <p>We detected cycle intervals below 21 days (Polymenorrhea). This could be caused by hormonal fluctuations, stress, or thyroid changes. Consult a doctor if this persists.</p>
+                            </div>
+                        </div>
+                    `);
+                }
+
+                if (longCycles > 0) {
+                    alertCount++;
+                    container.insertAdjacentHTML('beforeend', `
+                        <div class="alert-box alert-box-warning">
+                            <span class="alert-icon">⚠️</span>
+                            <div class="alert-content">
+                                <h4>Extended Cycle Interval Detected</h4>
+                                <p>We detected cycle intervals exceeding 35 days (Oligomenorrhea). Infrequent cycles are common with PCOS, significant lifestyle shifts, or weight changes. Consider tracking this with a health advisor.</p>
+                            </div>
+                        </div>
+                    `);
+                }
+
+                // Check Standard Deviation (Irregularity check)
+                const mean = lengths.reduce((a, b) => a + b, 0) / lengths.length;
+                const variance = lengths.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / lengths.length;
+                const stdDev = Math.sqrt(variance);
+
+                if (stdDev > 5) {
+                    alertCount++;
+                    container.insertAdjacentHTML('beforeend', `
+                        <div class="alert-box alert-box-warning">
+                            <span class="alert-icon">⚠️</span>
+                            <div class="alert-content">
+                                <h4>Irregular Cycle Variation</h4>
+                                <p>Your cycle length varies significantly (standard deviation of ${stdDev.toFixed(1)} days). High variance is natural occasionally, but if ongoing, can suggest irregular ovulation windows.</p>
+                            </div>
+                        </div>
+                    `);
+                }
+            }
+
+            // 2. Check individual period bleeding lengths (Prolonged Bleeding)
+            let prolongedBleeding = 0;
+            let heavyFlowLogs = 0;
+
+            AppState.logs.forEach(log => {
+                if (log.end_date) {
+                    const days = getDaysDiff(log.start_date, log.end_date) + 1;
+                    if (days > 8) prolongedBleeding++;
+                }
+                if (log.flow_intensity === 'Heavy') heavyFlowLogs++;
+            });
+
+            if (prolongedBleeding > 0) {
+                alertCount++;
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="alert-box alert-box-danger">
+                        <span class="alert-icon">🚨</span>
+                        <div class="alert-content">
+                            <h4>Prolonged Menstrual Flow</h4>
+                            <p>You recorded periods with bleeding extending beyond 8 days. Prolonged heavy bleeding (Menorrhagia) can lead to fatigue or anemia. We strongly recommend discussing this with a gynecologist.</p>
+                        </div>
+                    </div>
+                `);
+            }
+
+            if (heavyFlowLogs >= Math.max(1, AppState.logs.length / 2)) {
+                alertCount++;
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="alert-box alert-box-warning">
+                        <span class="alert-icon">🩸</span>
+                        <div class="alert-content">
+                            <h4>Frequent Heavy Flow Logs</h4>
+                            <p>You frequently log "Heavy" flow intensity. Keep tabs on fatigue levels. Ensure you maintain dietary iron intake (spinach, beans, fortified cereals) and stay hydrated.</p>
+                        </div>
+                    </div>
+                `);
+            }
+
+            // Default Clean health status
+            if (alertCount === 0) {
+                container.innerHTML = `
+                    <div class="alert-box alert-box-health">
+                        <span class="alert-icon">✅</span>
+                        <div class="alert-content">
+                            <h4>All Clear: Regular Cycle Trends</h4>
+                            <p>All recorded cycle intervals (21-35 days) and period flow lengths (under 8 days) are within normal guidelines. Continue tracking to build high-accuracy future insights.</p>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        // --- SETTINGS CONTROLLER ---
+        function loadSettings() {
+            document.getElementById('userName').value = AppState.profile.name || "";
+            document.getElementById('userAge').value = AppState.profile.age || 28;
+            document.getElementById('defaultCycleLen').value = AppState.profile.defaultCycleLen || 28;
+            document.getElementById('defaultPeriodLen').value = AppState.profile.defaultPeriodLen || 5;
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(AppState));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `cycle_tracker_backup_${getTodayString()}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.profile && parsed.logs) {
+                        AppState.profile = parsed.profile;
+                        AppState.logs = parsed.logs;
+                        AppState.symptoms = parsed.symptoms || {};
+                        
+                        AppState.recalculateAverages();
+                        AppState.save();
+                        
+                        updateProfileDisplays();
+                        alert("Data imported successfully!");
+                        navigateTo('home');
+                    } else {
+                        alert("Invalid backup file format.");
+                    }
+                } catch (err) {
+                    alert("Error parsing backup JSON data.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearData() {
+            if (confirm("⚠️ WARNING: This will delete all of your logged periods, profiles, and symptom charts permanently. Do you wish to proceed?")) {
+                localStorage.clear();
+                AppState.profile = {
+                    name: "User Profile",
+                    age: 28,
+                    defaultCycleLen: 28,
+                    defaultPeriodLen: 5,
+                    theme: "light"
+                };
+                AppState.logs = [];
+                AppState.symptoms = {};
+                AppState.recalculateAverages();
+                AppState.save();
+                
+                updateProfileDisplays();
+                resetLogForm();
+                alert("All records deleted successfully.");
+                navigateTo('home');
+            }
+        }
     </script>
 </body>
 </html>
